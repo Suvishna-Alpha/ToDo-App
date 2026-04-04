@@ -16,14 +16,18 @@ window.TaskStore = {
   /**
    * Creates a new Task object. Caller must validate name first.
    * @param {string} name
-   * @returns {{ id: string, name: string, completed: boolean, createdAt: string }}
+   * @param {string|null} [dueDate] - Optional due date in "YYYY-MM-DD" format
+   * @param {"High"|"Medium"|"Low"|null} [priority] - Optional priority level
+   * @returns {{ id: string, name: string, completed: boolean, createdAt: string, dueDate: string|null, priority: string|null }}
    */
-  createTask(name) {
+  createTask(name, dueDate = null, priority = null) {
     return {
       id: crypto.randomUUID(),
       name: name.trim(),
       completed: false,
       createdAt: new Date().toISOString(),
+      dueDate: dueDate || null,
+      priority: priority || null,
     };
   },
 
@@ -57,6 +61,29 @@ window.TaskStore = {
    */
   editTask(tasks, id, newName) {
     return tasks.map(t => t.id === id ? { ...t, name: newName.trim() } : t);
+  },
+
+  /**
+   * Returns a new array with the target task shallowly merged with changes.
+   * Use instead of editTask when updating name, dueDate, or priority together.
+   * @param {Array} tasks
+   * @param {string} id
+   * @param {{ name?: string, dueDate?: string|null, priority?: string|null }} changes
+   * @returns {Array}
+   */
+  updateTask(tasks, id, changes) {
+    return tasks.map(t => t.id === id ? { ...t, ...changes } : t);
+  },
+
+  /**
+   * Returns true if the task's due date is strictly before todayStr.
+   * Pure function — accepts today as a parameter for testability.
+   * @param {{ dueDate?: string|null }} task
+   * @param {string} todayStr - Current date as "YYYY-MM-DD"
+   * @returns {boolean}
+   */
+  isOverdue(task, todayStr) {
+    return typeof task.dueDate === 'string' && task.dueDate < todayStr;
   },
 
   /**

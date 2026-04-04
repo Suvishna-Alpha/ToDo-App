@@ -17,6 +17,17 @@
         aria-label="New task name"
         autocomplete="off"
       >
+      <input
+        id="task-due-date"
+        type="date"
+        aria-label="Due date (optional)"
+      >
+      <select id="task-priority" aria-label="Priority (optional)">
+        <option value="">No priority</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
       <button type="submit">Add</button>
     </form>
     <span id="add-error" role="alert" aria-live="polite"></span>

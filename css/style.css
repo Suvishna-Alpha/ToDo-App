@@ -153,6 +153,57 @@ button:focus-visible {
 .save-btn   { color: #15803d; border-color: #86efac; }
 .cancel-btn { color: #6b7280; }
 
+/* ── Due date label (US1) ────────────────────────────────────────────────── */
+
+.due-date {
+  font-size: 0.8rem;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* ── Overdue highlight (US2) ─────────────────────────────────────────────── */
+
+li.overdue {
+  border-left: 3px solid #dc2626;
+  background-color: #fef2f2;
+  padding-left: calc(0.5rem - 3px);
+}
+
+/* ── Priority badges (US3) ───────────────────────────────────────────────── */
+
+.priority-high,
+.priority-medium,
+.priority-low {
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.125rem 0.4rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.priority-high   { background: #fee2e2; color: #b91c1c; }
+.priority-medium { background: #ffedd5; color: #c2410c; }
+.priority-low    { background: #dbeafe; color: #1d4ed8; }
+
+/* ── Add form: new fields ────────────────────────────────────────────────── */
+
+#task-due-date,
+#task-priority {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1.5px solid #ccc;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: #fff;
+}
+
+#task-due-date:focus,
+#task-priority:focus {
+  border-color: #2563eb;
+  outline: 2px solid #2563eb40;
+}
+
 /* ── Edit mode ───────────────────────────────────────────────────────────── */
 
 .edit-input {
@@ -171,6 +222,17 @@ button:focus-visible {
   outline: 2px solid #2563eb40;
 }
 
+.edit-due-date,
+.edit-priority {
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1.5px solid #2563eb;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-family: inherit;
+  background: #fff;
+}
+
 .edit-error {
   color: #b91c1c;
   font-size: 0.8rem;
@@ -186,6 +248,15 @@ button:focus-visible {
     border-radius: 6px;
   }
 
+  /* Wrap add-form onto two lines on narrow screens */
+  #add-form {
+    flex-wrap: wrap;
+  }
+
+  #task-input {
+    flex-basis: 100%;
+  }
+
   /* Stack label-less buttons to prevent overflow at 320px */
   .edit-btn,
   .delete-btn,
@@ -194,5 +265,13 @@ button:focus-visible {
     padding: 0.25rem 0.5rem;
     font-size: 0.8rem;
     min-width: 36px;
+  }
+
+  /* Shrink priority badge text slightly */
+  .priority-high,
+  .priority-medium,
+  .priority-low {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.3rem;
   }
 }

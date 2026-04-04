@@ -111,6 +111,76 @@ QUnit.module('loadTasks', {
   });
 });
 
+// ── Feature 002: Due Dates and Priority Levels ────────────────────────────────
+
+QUnit.module('createTask (with dueDate and priority)', function () {
+  QUnit.test('includes dueDate and priority when provided', function (assert) {
+    const task = TaskStore.createTask('Buy milk', '2026-04-30', 'High');
+    assert.strictEqual(task.dueDate, '2026-04-30', 'dueDate stored');
+    assert.strictEqual(task.priority, 'High', 'priority stored');
+  });
+
+  QUnit.test('defaults dueDate and priority to null when omitted', function (assert) {
+    const task = TaskStore.createTask('Buy milk');
+    assert.strictEqual(task.dueDate, null, 'dueDate defaults to null');
+    assert.strictEqual(task.priority, null, 'priority defaults to null');
+  });
+
+  QUnit.test('stores null when dueDate and priority are explicitly null', function (assert) {
+    const task = TaskStore.createTask('Buy milk', null, null);
+    assert.strictEqual(task.dueDate, null);
+    assert.strictEqual(task.priority, null);
+  });
+});
+
+QUnit.module('updateTask', function () {
+  QUnit.test('updates specified fields on the target task', function (assert) {
+    const tasks = [{ id: '1', name: 'Old', dueDate: null, priority: null, completed: false, createdAt: '' }];
+    const result = TaskStore.updateTask(tasks, '1', { name: 'New', dueDate: '2026-05-01', priority: 'Low' });
+    assert.strictEqual(result[0].name, 'New');
+    assert.strictEqual(result[0].dueDate, '2026-05-01');
+    assert.strictEqual(result[0].priority, 'Low');
+  });
+
+  QUnit.test('preserves fields not included in changes', function (assert) {
+    const tasks = [{ id: '1', name: 'A', dueDate: '2026-04-10', priority: 'High', completed: true, createdAt: 'x' }];
+    const result = TaskStore.updateTask(tasks, '1', { name: 'B' });
+    assert.true(result[0].completed, 'completed preserved');
+    assert.strictEqual(result[0].dueDate, '2026-04-10', 'dueDate preserved');
+  });
+
+  QUnit.test('leaves other tasks untouched', function (assert) {
+    const tasks = [
+      { id: '1', name: 'A', dueDate: null, priority: null, completed: false, createdAt: '' },
+      { id: '2', name: 'B', dueDate: null, priority: null, completed: false, createdAt: '' },
+    ];
+    const result = TaskStore.updateTask(tasks, '1', { name: 'New A' });
+    assert.strictEqual(result[1].name, 'B', 'task 2 unchanged');
+  });
+});
+
+QUnit.module('isOverdue', function () {
+  QUnit.test('returns false when task has no dueDate', function (assert) {
+    assert.false(TaskStore.isOverdue({ dueDate: null }, '2026-04-03'));
+    assert.false(TaskStore.isOverdue({ dueDate: undefined }, '2026-04-03'));
+    assert.false(TaskStore.isOverdue({}, '2026-04-03'));
+  });
+
+  QUnit.test('returns false when dueDate equals today', function (assert) {
+    assert.false(TaskStore.isOverdue({ dueDate: '2026-04-03' }, '2026-04-03'));
+  });
+
+  QUnit.test('returns false when dueDate is in the future', function (assert) {
+    assert.false(TaskStore.isOverdue({ dueDate: '2026-04-04' }, '2026-04-03'));
+  });
+
+  QUnit.test('returns true when dueDate is before today', function (assert) {
+    assert.true(TaskStore.isOverdue({ dueDate: '2026-04-02' }, '2026-04-03'));
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+
 QUnit.module('saveTasks + loadTasks round-trip', {
   beforeEach: function () {
     localStorage.removeItem('todo-app:tasks');
